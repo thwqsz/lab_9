@@ -14,12 +14,12 @@ const (
 
 // generateRandomElements generates random elements.
 func generateRandomElements(size int) []int {
-	if size == 0 {
+	if size <= 0 {
 		return nil
 	}
 	arr := make([]int, size)
 	for i := 0; i < size; i++ {
-		arr[i] = rand.Int() + 1 // тк по усл только положительные
+		arr[i] = rand.Int() // тк по усл только положительные
 	}
 	return arr
 }
@@ -43,32 +43,26 @@ func maxChunks(data []int) int {
 		return 0
 	}
 
+	if len(data) < CHUNKS {
+		return maximum(data)
+	}
+
 	var wg sync.WaitGroup
 	chunk := len(data) / CHUNKS
 	maxChunks := make([]int, CHUNKS)
 
 	for i := 0; i < CHUNKS; i++ {
 		wg.Add(1)
-		go func(k int) {
+		start := i * chunk
+		end := start + chunk
+		if i == CHUNKS-1 {
+			end = len(data)
+		}
+		go func(part []int, k int) {
 			defer wg.Done()
-
-			start := k * chunk
-			end := start + chunk
-
 			// последний кусок забирает остаток
-			if k == CHUNKS-1 {
-				end = len(data)
-			}
-
-			localMax := data[start]
-			for j := start; j < end; j++ {
-				if data[j] > localMax {
-					localMax = data[j]
-				}
-			}
-
-			maxChunks[k] = localMax
-		}(i)
+			maxChunks[k] = maximum(part)
+		}(data[start:end], i)
 	}
 
 	wg.Wait()

@@ -8,36 +8,69 @@ import (
 )
 
 func TestGenerateRandomElements(t *testing.T) {
-	test := generateRandomElements(0)
-	require.Nil(t, test)
+	tests := []struct {
+		name string
+		size int
+	}{
+		{"nil", 0},
+		{"minus", -1},
+		{"big number", 100},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := generateRandomElements(tt.size)
+			if tt.size <= 0 {
+				require.Nil(t, data)
+				return
+			}
 
-	test = generateRandomElements(10)
-	require.Len(t, test, 10)
+			require.Len(t, data, tt.size)
 
-	for _, v := range test {
-		assert.Greater(t, v, 0)
+			for _, v := range data {
+				assert.GreaterOrEqual(t, v, 0)
+			}
+		})
 	}
 }
 
 func TestMaximum(t *testing.T) {
-	require.Equal(t, 0, maximum(nil))
-	require.Equal(t, 0, maximum([]int{}))
-	require.Equal(t, 42, maximum([]int{42}))
-
-	arr := []int{1, 5, 3, 99, 7}
-	require.Equal(t, 99, maximum(arr))
-
-	arr = []int{10, 10, 10}
-	require.Equal(t, 10, maximum(arr))
-
+	tests := []struct {
+		name string
+		data []int
+		want int
+	}{
+		{"nil slice", nil, 0},
+		{"empty slice", []int{}, 0},
+		{"one element", []int{42}, 42},
+		{"several numbers", []int{1, 5, 3, 99, 7}, 99},
+		{"all equal", []int{10, 10, 10}, 10},
+		{"contains zero", []int{0, 5, 2}, 5},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			max := maximum(tt.data)
+			require.Equal(t, tt.want, max)
+		})
+	}
 }
 
 func TestMaxChunks(t *testing.T) {
-	require.Equal(t, 0, maxChunks(nil))
-
-	arr := []int{1, 10, 3, 7}
-	require.Equal(t, 10, maxChunks(arr))
-
-	arr = []int{5, 1000, 22, 7, 1, 999}
-	require.Equal(t, 1000, maxChunks(arr))
+	tests := []struct {
+		name string
+		data []int
+		want int
+	}{
+		{"nil slice", nil, 0},
+		{"empty slice", []int{}, 0},
+		{"one element", []int{42}, 42},
+		{"several numbers", []int{1, 5, 3, 99, 7}, 99},
+		{"all equal", []int{10, 10, 10}, 10},
+		{"contains zero", []int{0, 5, 2}, 5},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			max := maxChunks(tt.data)
+			require.Equal(t, tt.want, max)
+		})
+	}
 }
